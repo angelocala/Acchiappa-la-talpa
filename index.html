@@ -4,11 +4,55 @@
     <meta charset="UTF-8">
     <title>Acchiappa la Talpa!</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .modal-nome {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            color: black;
+            font-family: sans-serif;
+        }
+        .modal-content input {
+            padding: 10px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            width: 80%;
+            font-size: 16px;
+        }
+        .modal-content button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
 
+    <div id="box-nome" class="modal-nome">
+        <div class="modal-content">
+            <h3>Inserisci il tuo nome</h3>
+            <input type="text" id="input-nome" placeholder="Il tuo nome..." maxlength="15">
+            <br>
+            <button onclick="salvaNome()">Conferma</button>
+        </div>
+    </div>
+
     <div class="header">
         <h1>
+            Giocatore: <span id="player-name">...</span> | 
             Punti: <span id="score">0</span> 
             Tempo: <span id="time">30</span>s 
             Record: <span id="high-score">0</span>

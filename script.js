@@ -1,3 +1,4 @@
+let nomeGiocatore = "";
 let punteggio = 0;
 let tempoRimasto = 30;
 let giocoAttivo = false;
@@ -13,7 +14,22 @@ const displayTempo = document.getElementById('time');
 const displayRecord = document.getElementById('high-score');
 const buche = document.querySelectorAll('.hole');
 
-if (displayRecord) displayRecord.innerText = record;
+if (displayRecord) {
+    displayRecord.innerText = record;
+}
+
+function salvaNome() {
+    const valoreInput = document.getElementById('input-nome').value.trim();
+    
+    if (valoreInput === "") {
+        nomeGiocatore = "Cacciatore";
+    } else {
+        nomeGiocatore = valoreInput;
+    }
+    
+    document.getElementById('player-name').innerText = nomeGiocatore;
+    document.getElementById('box-nome').style.display = 'none';
+}
 
 function iniziaGioco() {
     if (giocoAttivo) return; 
@@ -22,6 +38,7 @@ function iniziaGioco() {
     tempoRimasto = 30;
     giocoAttivo = true;
     isPaused = false;
+    
     displayPunti.innerText = punteggio;
     displayTempo.innerText = tempoRimasto;
     
@@ -35,6 +52,7 @@ function avviaTimer() {
         if (!isPaused) {
             tempoRimasto--;
             displayTempo.innerText = tempoRimasto;
+            
             if (tempoRimasto <= 0) {
                 clearInterval(timer);
                 giocoAttivo = false;
@@ -49,15 +67,6 @@ function togglePausa() {
     if (!giocoAttivo) return;
     isPaused = !isPaused;
     alert(isPaused ? "Gioco in Pausa" : "Si riparte!");
-}
-
-function controllaRecord() {
-    if (punteggio > record) {
-        record = punteggio;
-        localStorage.setItem('recordTalpa', record);
-        displayRecord.innerText = record;
-        alert("Nuovo Record!");
-    }
 }
 
 function appareTalpa() {
@@ -82,13 +91,52 @@ function appareTalpa() {
     }, 800); 
 }
 
+function controllaRecord() {
+    if (punteggio > record) {
+        record = punteggio;
+        localStorage.setItem('recordTalpa', record);
+        if (displayRecord) displayRecord.innerText = record;
+        alert("Nuovo Record Locale!");
+
+        const datiDaInviare = {
+            title: nomeGiocatore,
+            body: `Ha totalizzato ${record} punti!`,
+            userId: 1
+        };
+
+        console.log("Inviando il record al server online...");
+
+        fetch('https://jsonplaceholder.typicode.com/posts', {
+            method: 'POST',
+            body: JSON.stringify(datiDaInviare),
+            headers: {
+                'Content-type': 'application/json; charset=UTF-8',
+            },
+        })
+        .then(risposta => {
+            if (!risposta.ok) {
+                throw new Error("Risposta del server non valida: " + risposta.status);
+            }
+            return risposta.json();
+        })
+        .then(datiRicevuti => {
+            console.log("Risposta server:", datiRicevuti);
+            alert(`Record di ${nomeGiocatore} salvato nel cloud! (ID: ${datiRicevuti.id})`);
+        })
+        .catch(errore => {
+            console.error("Errore durante il salvataggio online:", errore);
+            alert("Impossibile salvare il record online. Dati salvati solo localmente.");
+        });
+    }
+}
+
 btnStart.addEventListener('click', iniziaGioco);
+
+document.getElementById('pause-btn').addEventListener('click', togglePausa);
 
 window.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() === 'p') togglePausa();
 });
-
-document.getElementById('pause-btn').addEventListener('click', togglePausa);
 
 buche.forEach(buca => {
     buca.addEventListener('click', () => {
