@@ -1,4 +1,12 @@
-let nomeGiocatore = "";
+const nome_gioco= "Acchiappa la talpa";
+let nomeGiocatore = localStorage.getItem('nomeGiocatoreTalpa');
+
+if (!nomeGiocatore) {
+    window.location.href = 'index.html';
+} else {
+    document.getElementById('player-name').innerText = nomeGiocatore;
+}
+
 let punteggio = 0;
 let tempoRimasto = 30;
 let giocoAttivo = false;
@@ -16,19 +24,6 @@ const buche = document.querySelectorAll('.hole');
 
 if (displayRecord) {
     displayRecord.innerText = record;
-}
-
-function salvaNome() {
-    const valoreInput = document.getElementById('input-nome').value.trim();
-    
-    if (valoreInput === "") {
-        nomeGiocatore = "Cacciatore";
-    } else {
-        nomeGiocatore = valoreInput;
-    }
-    
-    document.getElementById('player-name').innerText = nomeGiocatore;
-    document.getElementById('box-nome').style.display = 'none';
 }
 
 function iniziaGioco() {
@@ -58,6 +53,7 @@ function avviaTimer() {
                 giocoAttivo = false;
                 controllaRecord();
                 alert("Fine! Punteggio: " + punteggio);
+                dati();
             }
         }
     }, 1000);
@@ -147,3 +143,33 @@ buche.forEach(buca => {
         }
     });
 });
+
+function dati() {
+
+    const parametri = {
+        nomeGioco: nome_gioco,
+        nomeSquadra: nomeGiocatore,
+        punteggio: punteggio
+    };
+
+    const url = new URL("https://arcade3d.vercel.app/api/assegna-punti");
+    url.search = new URLSearchParams(parametri).toString();
+fetch(url)
+    .then(response => {
+    if (!response.ok) {
+        throw new Error('Errore HTTP del Server: ${response.status}');
+    }
+    return response.json();
+    })
+    .then(data=> {
+    console.log("Risposta ricevuta da Vercel API:", data);
+    if (data.success) {
+        console.log("Scrittura sul DB completata con successo!");
+    } else {
+        console.error("L'API ha risposto con un errore:", data.error);
+    }
+    })
+    .catch(error => {
+        console.error('Errore durante la chiamata di salvataggio:', error);
+    });
+}

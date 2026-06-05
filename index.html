@@ -2,74 +2,68 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Acchiappa la Talpa!</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Benvenuto - Acchiappa la Talpa</title>
     <style>
-        .modal-nome {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background: white; /* Sfondo completamente bianco */
             display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-        }
-        .modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            text-align: center;
-            color: black;
+            flex-direction: column;
+            align-items: center; /* Centra in orizzontale */
+            justify-content: flex-start; /* Spinge i contenuti verso l'alto */
             font-family: sans-serif;
         }
-        .modal-content input {
-            padding: 10px;
-            margin-top: 10px;
-            margin-bottom: 15px;
-            width: 80%;
-            font-size: 16px;
+        .box-accesso {
+            text-align: center;
+            margin-top: 50px; /* Distanza dal bordo superiore della pagina */
         }
-        .modal-content button {
+        h3 {
+            color: black;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        input {
+            padding: 10px;
+            width: 250px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        button {
             padding: 10px 20px;
             font-size: 16px;
             cursor: pointer;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            display: block;
+            margin: 0 auto; /* Centra il pulsante sotto l'input */
         }
     </style>
 </head>
 <body>
 
-    <div id="box-nome" class="modal-nome">
-        <div class="modal-content">
-            <h3>Inserisci il tuo nome</h3>
-            <input type="text" id="input-nome" placeholder="Il tuo nome..." maxlength="15">
-            <br>
-            <button onclick="salvaNome()">Conferma</button>
-        </div>
+    <div class="box-accesso">
+        <h3>Inserisci il tuo nome per giocare</h3>
+        <input type="text" id="input-nome" placeholder="Scrivi qui il tuo nome..." maxlength="15">
+        <button onclick="validaEAccedi()">Entra nel Gioco</button>
     </div>
 
-    <div class="header">
-        <h1>
-            Giocatore: <span id="player-name">...</span> | 
-            Punti: <span id="score">0</span> 
-            Tempo: <span id="time">30</span>s 
-            Record: <span id="high-score">0</span>
-        </h1>
-        <button id="start-btn">Inizia Partita</button>
-        <button id="pause-btn">Pausa</button>
-    </div>
-
-    <div class="grid">
-        <div class="hole" id="hole0"></div>
-        <div class="hole" id="hole1"></div>
-        <div class="hole" id="hole2"></div>
-        <div class="hole" id="hole3"></div>
-        <div class="hole" id="hole4"></div>
-        <div class="hole" id="hole5"></div>
-    </div>
-
-    <script src="script.js"></script>
+    <script>
+        function validaEAccedi() {
+            const nome = document.getElementById('input-nome').value.trim();
+            if (nome === "") {
+                alert("Devi obbligatoriamente inserire un nome per poter giocare!");
+                return;
+            }
+            localStorage.setItem('nomeGiocatoreTalpa', nome);
+            window.location.href = 'gioco.html';
+        }
+    </script>
 </body>
 </html>
